@@ -6,6 +6,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>해비치 호텔&리조트 제주</title>
 
+    <link rel="stylesheet" href="./css/fontello.css">
     <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@14.0.1/swiper-bundle.min.css" />
     <link rel="stylesheet" href="./css/common.css">
@@ -25,9 +26,14 @@
             <div class="header-left">
                 <h1 class="logo"><a href="#"><img src="./images/Logo/Haevichi/White.png" alt="haevichi logo"></a></h1>
                 <nav id="main-nav" aria-label="주요 메뉴">
-                    <button type="button" class="close-btn" aria-label="메뉴 닫기">
-                        <i aria-hidden="true">close</i>
-                    </button>
+                    <div class="m-header">
+                        <button type="button" class="close-btn" aria-label="메뉴 닫기">
+                            <i aria-hidden="true" class="icon-x"></i>
+                        </button>
+                        <h1 class="m-logo"><a href="#"><img src="./images/Logo/Haevichi/White.png"
+                                    alt="haevichi logo"></a></h1>
+                        <p class="re-right"><button class="btn btn-pri">예약하기</button></p>
+                    </div>
                     <ul class="main-menu">
                         <li>
                             <a href="#">스페셜오퍼</a>
@@ -185,6 +191,12 @@
                             <a href="#">멤버십</a>
                         </li>
                     </ul>
+                    <!-- div.m-gnb-list>li*3>a[href="#"]>img+span -->
+                    <div class="m-gnb-list">
+                        <li><a href="#"><img src="./images/Icon/person.svg" alt=""><span>로그인</span></a></li>
+                        <li><a href="#"><img src="./images/Icon/schedule.svg" alt=""><span>마이페이지</span></a></li>
+                        <li><a href="#"><img src="./images/Icon/calendar-1.svg" alt=""><span>예약조회</span></a></li>
+                    </div>
                 </nav>
             </div>
             <div class="header-right">
@@ -360,6 +372,7 @@
                     </div>
                 </div>
             </div>
+
         </div>
         <hr>
         <!-- section*6>div.inner>div.title-box>h2.section-title+div>p+p.more-btn -->
