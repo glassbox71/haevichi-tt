@@ -389,7 +389,7 @@ section {
 .title-box .section-title {
     font-family: "Minion";
     font-size: 3.38em;
-    font-weight: 400;
+    /* font-weight: 400; */
     text-transform: uppercase;
 }
 
@@ -813,6 +813,7 @@ section {
 .membership-wrap {
     padding: 60px 0;
     background: #C5DFF4;
+    margin-top: 10em;
 }
 
 .membership-wrap>.inner {
