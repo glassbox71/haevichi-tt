@@ -1049,7 +1049,6 @@
             },
         });
 
-
         const hotelSwiper = new Swiper('.room-type-hotel', {
             effect: 'fade',
             loop: true,
@@ -1068,7 +1067,10 @@
             navigation: {
                 nextEl: '.room-type-resort .swiper-button-next',
                 prevEl: '.room-type-resort .swiper-button-prev'
-            }
+            },
+            fadeEffect: {
+                crossFade: true // 이전 슬라이드가 사라지지 않고 겹치는 문제 해결
+            },
         });
 
         var diningSwiper = new Swiper('.dining-list-wrap', {
