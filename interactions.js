@@ -36,35 +36,25 @@ document.addEventListener('keydown', e => {
     }
 });
 
-const destinations = ['offer','rooms','rooms','dining','concierge','facility','membership'];
 all('.main-menu a, .lang-btn > a').forEach(link => {
     const item = link.parentElement;
     const sub = link.nextElementSibling;
-    if (sub && (!sub.matches('.depth3') || mobile.matches)) expand(link, false);
+    if (!sub) return;
+
+    const isCategory = sub.matches('.depth3');
+    function syncToggle() {
+        if (isCategory && !mobile.matches) link.removeAttribute('aria-expanded');
+        else expand(link, false);
+    }
+    syncToggle();
+    if (isCategory) mobile.addEventListener('change', syncToggle);
     link.onclick = e => {
+        if (isCategory && !mobile.matches) return;
         e.preventDefault();
-        if (sub && (!sub.matches('.depth3') || mobile.matches)) {
-            const open = !item.classList.contains('active');
-            collapse(sub.matches('.depth3') ? item.parentElement : header);
-            expand(link, open);
-            return;
-        }
-        const top = link.closest('.main-menu > li');
-        const index = all('.main-menu > li').indexOf(top);
-        const section = one('.' + destinations[index] + '-wrap');
-        if (section) {
-            const category = link.closest('.depth2 > li');
-            const tab = index === 5 ? [...category.parentElement.children].indexOf(category) : index === 4 ? 1 : index - 1;
-            section.querySelectorAll('.tab-menu button')[tab]?.click();
-            menu(false);
-            section.scrollIntoView();
-        }
+        const open = !item.classList.contains('active');
+        collapse(isCategory ? item.parentElement : header);
+        expand(link, open);
     };
-});
-all('.lang-list a').forEach(link => link.onclick = e => {
-    e.preventDefault();
-    one('.lang-btn > a span').textContent = link.textContent;
-    collapse();
 });
 
 all('.tab-menu').forEach((list, group) => {
