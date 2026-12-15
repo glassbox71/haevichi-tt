@@ -314,7 +314,18 @@ def render(key):
     else:
         content = content.replace('<h2>', '<h1>', 1).replace('</h2>', '</h1>', 1)
     main = '<main id="main" class="inner">' if layout != 'collection' else '<main id="main">'
-    return (head.replace('<body>',body).replace('<title>', '<title>'+escape(d['title'])+' | ')
+    page_head = head
+    if key == 'mypage' or d['parent'] == 'mypage':
+        page_head = head.replace('</head>', '    <link rel="stylesheet" href="../css/account.css">\n</head>')
+        body = '<body class="subpage account-page">'
+        content = (root/'tools/account.html').read_text(encoding='utf8')
+        for panel, owner in [('bookings','reservations'), ('assistance','help')]:
+            if key != owner:
+                content = re.sub(r'        <div class="account-panel" id="'+panel+r'">.*?\n        </div>', '', content, flags=re.S)
+        content = content.replace('<h1>마이페이지</h1>', '<h1>'+escape(d['title'])+'</h1>')
+        content = content.replace(f'href="{key}.html', f'aria-current="page" href="{key}.html')
+        content += '<script defer src="../account.js"></script>\n'
+    return (page_head.replace('<body>',body).replace('<title>', '<title>'+escape(d['title'])+' | ')
             + main+banner+content+'</main>\n'+tail)
 
 

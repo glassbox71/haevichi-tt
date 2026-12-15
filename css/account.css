@@ -1,0 +1,78 @@
+.account-page { background: #f6f6f6; }
+.account-page main.inner { padding-top: calc(var(--bar) + clamp(44px,5vw,96px)); }
+.account { display:grid; grid-template-columns: 17% 1fr; gap:3%; align-items:start; font-size:14px; }
+.account-body { min-width:0; }
+.account-nav { display:grid; justify-items:start; font-size:14px; }
+.account-nav > * { padding:5px 0; color:#555; font:inherit; }
+.account-nav .account-home { width:100%; padding:0 0 12px; border-bottom:1px solid #111; font-size:21px; font-weight:600; color:#111; margin-bottom:16px; }
+.account-nav :is([href^="benefits.html"],[href="help.html"]) { margin-top:24px; }
+.account a:hover, .account button:hover, .account [aria-current]:not(.account-home) { text-decoration:underline; text-underline-offset:4px; color:inherit; }
+.account-page .account :is(h1,h2) { font-size:18px; font-weight:600; }
+.account h1 { margin:0 0 18px; }
+.member-row,.stay-counts,.stay-tools,.account-panel { background:white; border-radius:10px; }
+.member-row { display:grid; grid-template-columns: 2fr 1fr 1fr; align-items:center; padding:48px 0; }
+.identity { display:flex; gap:clamp(22px,3vw,60px); align-items:center; padding:0 8%; }
+.identity img { width:clamp(95px,9vw,155px); filter:invert(1); }
+.identity p { color:#68543c; margin:10px 0 5px; }
+.identity a,.stay-tools button,.account-panel a,.club td a { text-decoration:underline; text-underline-offset:4px; }
+.member-row>a { display:grid; justify-items:center; gap:12px; border-left:1px solid #ddd; padding:8px; }
+.member-row strong,.stay-counts strong { font-size:28px; font-weight:500; line-height:1.3; }
+.member-row a:last-child strong { font-size:16px; line-height:36px; }
+.stay-row { display:grid; grid-template-columns: 2fr 1fr; gap:20px; margin:32px 0 12px; }
+.account .stay-row h2 { margin:0 0 10px; font-size:16px; }
+.stay-counts,.stay-tools { display:flex; align-items:center; min-height:148px; }
+.stay-counts a,.stay-tools button { flex:1; text-align:center; font:inherit; }
+.stay-counts a { display:grid; gap:8px; position:relative; }
+.stay-counts a+a::before { content:""; width:7px; height:7px; border:solid #bbb; border-width:1px 1px 0 0; transform:rotate(45deg); position:absolute; top:43%; }
+.stay-tools button+button { border-left:1px solid #ddd; }
+.account-note { font-size:13px; color:#555; }
+.account-panel { padding:clamp(22px,4vw,64px); margin-top:36px; scroll-margin-top:96px; }
+.account-panel nav { display:flex; gap:20px; margin:24px 0; flex-wrap:wrap; }
+.account-panel nav a:not([aria-current]) { color:#555; text-decoration:none; }
+.account-panel dl { margin:28px 0; }
+.account-panel dl div,.account-panel details,#stay-list article { border-top:1px solid #ddd; padding:18px 0; }
+.account-panel dl div { display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+.account-panel summary { cursor:pointer; }
+.account-panel p { margin-top:10px; }
+.mobile-account,.mobile-title { display:none; }
+.club { scroll-margin-top: 90px; margin-top:48px; color:white; background:#101010; text-align:center; border-radius:10px 10px 0 0; overflow:hidden; }
+.club-photo { position:relative; background:black; }
+.club-photo img:first-child { width:100%; aspect-ratio:1.55; object-fit:cover; opacity:.91; }
+.club-photo img:last-child { position:absolute; width:24%; left:38%; bottom:10%; }
+.club-info { padding:8% 10%; }
+.account .club-info h2 { font-size:clamp(26px,3.1vw,56px); font-weight:300; letter-spacing:-.035em; }
+.club-info p { margin:10px 0 0; }
+.club-link { display:inline-block; padding:12px 30px; margin-top:36px; color:#111; background:white; }
+.account .club-link:hover { color:#111; }
+.club h3 { font-size:17px; border:1px solid #666; padding:12px; margin:72px 0 28px; }
+.club table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.club :is(td,th) { border:1px solid #444; padding:18px 8px; font-weight:400; }
+.club th { background:#282828; }
+.club thead th:not(:first-child) { color:#e1ca9c; }
+@media(max-width:1040px){
+    .account { grid-template-columns: 18% 1fr; }
+    .identity { display:block; }
+    .identity img { margin-bottom:14px; }
+    .member-row { padding:26px 0; }
+}
+@media(max-width:767px){
+    .account-page { background:white; }
+    .account-page main.inner { width:calc(100% - 40px); padding-top:calc(var(--bar) + 32px); }
+    .account,.member-row,.stay-row,.mobile-account,.mobile-title { display:block; }
+    .account-nav,.identity img { display:none; }
+    .account-page .account h1 { font-size:28px; }
+    .member-row { padding:0; }
+    .identity,.member-row>a,.stay-counts a,.stay-tools,.account-panel { padding:16px; border:1px solid #ddd; border-radius:0; }
+    .member-row>a,.stay-counts a { display:flex; justify-content:space-between; align-items:center; margin-top:12px; }
+    .stay-counts a { flex-direction:row-reverse; }
+    .member-row strong,.member-row a:last-child strong,.stay-counts strong { font-size:17px; line-height:1.4; }
+    .stay-counts { display:block; }
+    .stay-counts a+a::before { display:none; }
+    .stay-tools { min-height:60px; }
+    .account .mobile-title,.mobile-account h2,.account .stay-row h2 { margin:34px 0 12px; font-size:19px; }
+    .mobile-account a { display:block; text-align:center; border:1px solid #aaa; padding:13px; margin-top:12px; }
+    .club { margin-top:12px; border-radius:0; }
+    .club-info { padding:32px 14px; font-size:12px; }
+    .club h3 { margin:32px 0 16px; }
+    .club :is(td,th) { padding:12px 3px; }
+}
