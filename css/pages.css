@@ -1,7 +1,9 @@
 /* Subpage body styles. The header is shared with index.html. */
-.subpage {
+.subpage main {
     --Primary-color: #111;
     --Primary-Hover-color: #333;
+}
+.subpage {
     --edge: clamp(20px, 3vw, 64px);
     --bar: 80px;
     color: #111;
