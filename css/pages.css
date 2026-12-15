@@ -5,15 +5,17 @@
 }
 .subpage {
     --edge: clamp(20px, 3vw, 64px);
-    --bar: 80px;
+    --bar: 82px;
     color: #111;
     font: 14px/1.6 "Helvetica Neue", Arial, Pretendard, sans-serif;
     word-break: keep-all;
 }
+@media (max-width: 1279px) { .subpage { --bar: 70px; } }
+@media (max-width: 767px) { .subpage { --bar: 64px; } }
 .subpage footer a:hover, .subpage .crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .subpage main { min-height: 75svh; }
 .subpage main :is(h1,h2,h3) { font-family: inherit; line-height: 1.35; font-weight: 500; }
-.cover { display: grid; height: 100svh; min-height: 420px; position: relative; isolation: isolate; color: white; background: #222; }
+.cover { display: grid; height: calc(100svh - var(--bar)); min-height: 420px; position: relative; isolation: isolate; color: white; background: #222; }
 .cover img, .cover::after { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; }
 .cover::after { content: ""; background: linear-gradient(#0007,transparent 24%,transparent 56%,#0009); }
 .caption { align-self: end; text-align: center; padding: 0 var(--edge) 9svh; }
@@ -43,7 +45,7 @@
 .collection .tile img ~ p { display: none; }
 .collection .actions { justify-content: center; }
 .collection .last:empty { display: none; }
-.subpage:not(.collection) main { padding-top: var(--bar); }
+.subpage main { padding-top: var(--bar); }
 /* Keep the photo, copy and related items on the same 1440px grid. */
 .subpage .inner {
     width: min(var(--inner-width), 100% - 2em);
@@ -87,7 +89,6 @@
 .subpage .footer-menu { flex-wrap:wrap; }
 .subpage .address-wrap { color:#bbb; }
 @media (max-width: 900px) {
-    .subpage { --bar: 60px; }
     .tiles { gap: 32px 6px; }
     .tile:only-child img { aspect-ratio: 1.52; }
     .subpage footer { margin-top: 72px; }

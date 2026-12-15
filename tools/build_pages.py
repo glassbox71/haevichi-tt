@@ -389,7 +389,7 @@ def relative(s):
 
 head = relative(home.split('<main>')[0])
 head = re.sub(r' *<link [^>]*https://[^>]*>', '', head)
-head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=header4">\n</head>')
+head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=header5">\n</head>')
 tail = relative(home[home.index('<footer>'):home.index('</footer>')+9]+'\n'+home[home.index('<script src="./interactions.js'):])
 assert not set(re.findall(r'href="./pages/([^"]+)\.html"',home))-pages.keys()
 for key in pages:

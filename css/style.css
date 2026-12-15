@@ -61,23 +61,24 @@ header {
 }
 
 header .ham-btn img { filter: invert(1); }
-body:is(.scrolled,.subpage:not(.collection)) header,
+body:is(.scrolled,.subpage) header,
 header:is(:hover,:focus-within,.menu-open,:has(li.active)) { background:#fff; }
 
-body:is(.scrolled,.subpage:not(.collection)) header .header-inner,
+body:is(.scrolled,.subpage) header .header-inner,
 header:is(:hover,:focus-within,.menu-open,:has(li.active)) .header-inner {
     color: var(--Neutral-800);
 }
-body:is(.scrolled,.subpage:not(.collection)) header .logo,
+body:is(.scrolled,.subpage) header .logo,
 header:is(:hover,:focus-within,.menu-open,:has(li.active)) .logo { filter:invert(1); }
 
-body:is(.scrolled,.subpage:not(.collection)) header :is(.ham-btn img,.lang-btn>a::after),
+body:is(.scrolled,.subpage) header :is(.ham-btn img,.lang-btn>a::after),
 header:is(:hover,:focus-within,.menu-open,:has(li.active)) :is(.ham-btn img,.lang-btn>a::after) { filter:none; }
 
-@media(max-width:1279px) { header { --menu-size:14px; font-size:14px; } }
-@media(max-width:767px) { header { font-size:12px; } }
+@media(max-width:1279px) { header { --menu-size:14px; font-size:14px; } header .header-inner { min-height:70px; } }
+@media(max-width:767px) { header { font-size:12px; } header .header-inner { min-height:64px; } }
 
 .header-inner {
+    min-height: 82px;
     max-width: 1720px;
     margin: 0 auto;
     display: flex;
