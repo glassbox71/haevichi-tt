@@ -253,3 +253,13 @@ all('.re-right button, .re-data a, .re-data span, .rooms-wrap .btn a, header a, 
         if (field) form.elements[field === 'date' ? 'arrival' : field]?.focus();
     };
 });
+
+if (document.body.classList.contains('collection')) {
+    const cover = one('.cover');
+    const updateHeader = () => {
+        document.body.classList.toggle('scrolled', cover.getBoundingClientRect().bottom <= header.offsetHeight);
+    };
+    updateHeader();
+    window.addEventListener('scroll', updateHeader, { passive: true });
+    window.addEventListener('resize', updateHeader);
+}

@@ -171,7 +171,7 @@ add('wellness-program','웰니스 프로그램','가벼운 스트레칭과 호�
 
 # The numbered photographs follow the row order in Figma's 02-최종 시안.
 banners = {
-    'hotel-rooms': ('Hotel Overview','0-0'), 'resort-rooms': ('Resort Overview','1-0'),
+    'hotel-rooms': ('Hotel','0-0'), 'resort-rooms': ('Resort','1-0'),
     'offers': ('Special Offers','2-8'), 'dining': ('Dining','3-0'),
     'facilities': ('Facility','4-0'), 'meeting': ('Wedding & Business','5-0'),
     'concierge': ('Concierge','6-0'), 'membership': ('Membership','7-0')
@@ -230,7 +230,11 @@ def render(key):
     is_room = bool(stay and d['parent'] in room_groups)
     unit = d['title'] if is_room else ''
     lead = link('../index','홈')+''.join(link(k,pages[k]['title']) for k in trail)
-    content = f'<nav class="crumbs sheet">{lead}<span>{escape(d["title"])}</span></nav>'
+    collection = key in banners or key == 'rooms'
+    editorial = group or key in ('location','corp-ko-ourstory-aboutus','jeju-en','rollinghills-ko','ccjeju-ko','ccseoul-ko')
+    layout = 'collection' if collection else 'detail' if editorial else 'service'
+    content = ''
+    quick_links = ''
     actions = d['action']
     if key=='hub-ko-login':
         actions = '<div class="demo-fields"><label>이메일 또는 아이디<input disabled placeholder="체험 계정"></label><label>비밀번호<input disabled placeholder="입력 없이 체험 가능"></label></div>'+actions
@@ -259,7 +263,9 @@ def render(key):
         else:
             for k in children(key):
                 sections.append((pages[k]['title'],pages[k]['intro'],children(k) or [k]))
-        content += ''.join(band(name,intro,cards(items)) for name,intro,items in sections)
+        quick_links = ''.join(f'<a href="#part-{i}">{escape(name)}</a>' for i,(name,_,_) in enumerate(sections))
+        for i,(name,intro,items) in enumerate(sections):
+            content += f'<div class="band" id="part-{i}"><div class="sheet"><h2>{escape(name)}</h2>{cards(items)}</div></div>'
         content += '<div class="sheet last">'+controls+'</div>'
     elif key in ['sitemap','guide']:
         keys = list(banners)+['rooms','availability','hub-ko-login','hub-ko-join-select','mypage','lookup','support','location','jeju-en']
@@ -282,9 +288,12 @@ def render(key):
         related = children(key)
         if not related and d['parent']:
             related=[k for k in children(d['parent']) if k!=key][:2]
-        content += band(d['title'],d['intro'],controls)
+        if layout == 'detail':
+            content += f'<div class="copy"><nav class="crumbs">{lead}</nav><h1>{escape(title)}</h1><p>{escape(d["intro"])}</p>{controls}</div>'
+        else:
+            content += band(d['title'],d['intro'],controls)
         if related:
-            content += band('함께 보기' if not children(key) else '더 알아보기','',cards(related,key in ['mypage','concierge']))
+            content += band(pages[d['parent']]['title'] if not children(key) else '목록','',cards(related,key in ['mypage','concierge']))
     photo = d['photo']
     if key in room_groups:
         photo = pages[children(key)[0]]['photo']
@@ -292,8 +301,18 @@ def render(key):
         photo = pages['membership']['photo']
     if key in ('essential-stay','resort-pool'): stay='2'
     if key in ('stay-pool','hotel-essential'): stay='1'
-    body = f'''<body class="subpage" data-stay="{stay}" data-unit="{escape(unit)}">'''
-    banner = f'<div class="cover"><img src="../images/{photo}" alt=""><h1>{escape(title)}</h1></div>'
+    body = f'''<body class="subpage {layout}" data-stay="{stay}" data-unit="{escape(unit)}">'''
+    banner = ''
+    if collection:
+        if not quick_links:
+            quick_links = '<a href="#collection">'+escape(d['title'])+' 보기</a>'
+        banner = (f'<div class="cover"><img src="../images/{photo}" alt="" fetchpriority="high">'
+                  f'<div class="caption"><h1>{escape(title)}</h1><nav>{quick_links}</nav></div></div>')
+        content = '<div id="collection">'+content+'</div>'
+    elif layout == 'detail':
+        banner = f'<div class="photograph"><img src="../images/{photo}" alt="{escape(title)}"></div>'
+    else:
+        content = content.replace('<h2>', '<h1>', 1).replace('</h2>', '</h1>', 1)
     return (head.replace('<body>',body).replace('<title>', '<title>'+escape(d['title'])+' | ')
             + '<main id="main">'+banner+content+'</main>\n'+tail)
 
