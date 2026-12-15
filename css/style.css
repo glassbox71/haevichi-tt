@@ -1296,3 +1296,10 @@ section { scroll-margin-top:85px; }
 #booking button { color:white; background:var(--Primary-color); padding:10px 16px; }
 #booking form button { width:100%; }
 #booking .dismiss { float:right; background:white; color:#171717; font-size:24px; padding:0 5px; }
+
+.footer-menu { flex-wrap: wrap; }
+.footer-info { font-size: .88em; }
+[role="tabpanel"][hidden], #booking [hidden] { display: none !important; }
+.room-type-wrap > .swiper:not(.swiper-initialized) .swiper-slide:not(:first-child) { display:none; }
+.room-tab-menu [aria-selected="true"] { box-shadow: 0 2px var(--Primary-color); }
+#booking .modify { margin-bottom: 8px; background: var(--Neutral-600); }
