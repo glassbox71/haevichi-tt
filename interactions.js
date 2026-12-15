@@ -29,7 +29,7 @@ document.addEventListener('click', e => {
     if (!header.contains(e.target)) menu(false);
 });
 document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && !one('dialog[open]')) {
+    if (e.key === 'Escape' && !one('#date-panel:not([hidden])')) {
         const trigger = mobile.matches ? hamburger : one('header a[aria-expanded=true]');
         menu(false);
         trigger?.focus();
@@ -116,150 +116,249 @@ all('.tab-menu').forEach((list, group) => {
     select(0);
 });
 
-const dialog = one('#booking');
-const form = one('#booking form');
-const {hotel, arrival, departure, promo} = form.elements;
-const records = one('#records');
-const statusLine = one('#booking [role=status]');
-const storageKey = 'haevichi.demo.reservations';
-const review = one('#booking .review');
-const unit = form.elements.unit;
-const nextStep = one('#booking form > button');
-function editBooking() {
-    review.hidden = true;
-    nextStep.hidden = false;
-}
-function setRooms(selected = '') {
-    unit.replaceChildren(new Option('유형 미지정', ''));
-    const kind = ['', 'hotel', 'resort'][hotel.selectedIndex];
-    if (!kind) return;
-    all('.depth3 a[href*="/' + kind + '-rooms-"], .depth3 a[href^="' + kind + '-rooms-"]').forEach(a => {
-        const label = a.textContent.trim();
-        unit.add(new Option(label, label, false, label === selected));
-    });
-}
-hotel.onchange = () => setRooms();
-form.oninput = editBooking;
-one('#booking .modify').onclick = editBooking;
-one('.dismiss').onclick = () => dialog.close();
+const form = one('#booking');
+const catalog = one('.room-catalog');
+const pendingKey = 'haevichi.stay.search';
+const bookingURL = new URL('pages/availability.html', document.currentScript.src);
 
-function updateDates() {
-    const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
-    arrival.min = today;
-    const next = new Date(arrival.value || today);
-    next.setUTCDate(next.getUTCDate() + 1);
-    departure.min = next.toISOString().slice(0,10);
-}
-arrival.oninput = updateDates;
-
-function showBookings(history) {
-    menu(false);
-    statusLine.textContent = '';
-    one('#booking-title').textContent = history ? '예약조회' : '객실 예약';
-    form.hidden = history;
-    records.replaceChildren();
-    if (!dialog.open) dialog.showModal();
-    if (!history) {
-        updateDates();
-        editBooking();
-        promo.value = one('#promo-code')?.value || '';
-        return;
-    }
-    try {
-        const entries = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        if (!entries.length) records.textContent = '저장된 예약이 없습니다.';
-        entries.forEach((entry, i) => {
-            const summary = document.createElement('p');
-            summary.textContent = [entry.hotel, entry.unit, entry.arrival + ' ~ ' + entry.departure,
-                '객실 ' + entry.room, '성인 ' + entry.adult, '어린이 ' + entry.child, entry.promo].filter(Boolean).join(' · ');
-            const cancel = document.createElement('button');
-            cancel.textContent = '예약 취소';
-            cancel.onclick = () => {
-                if (!confirm('이 체험 예약을 취소하시겠습니까?')) return;
-                try {
-                    localStorage.setItem(storageKey, JSON.stringify(entries.filter((_, n) => n !== i)));
-                    showBookings(true);
-                } catch {
-                    statusLine.textContent = '취소하지 못했습니다.';
-                }
-            };
-            records.append(summary, cancel);
-        });
-    } catch {
-        statusLine.textContent = '예약을 불러올 수 없습니다.';
-    }
-}
-
-form.onsubmit = e => {
-    e.preventDefault();
-    updateDates();
-    if (!form.reportValidity()) return;
-    const data = Object.fromEntries(new FormData(form));
-    if (review.hidden) {
-        one('#booking .review p').textContent = [data.hotel, data.unit, data.arrival + ' ~ ' + data.departure,
-            '객실 ' + data.room, '성인 ' + data.adult, '어린이 ' + data.child].filter(Boolean).join(' · ');
-        nextStep.hidden = true;
-        review.hidden = false;
-        review.scrollIntoView({block:'nearest'});
-        return;
-    }
-    try {
-        const entries = JSON.parse(localStorage.getItem(storageKey) || '[]');
-        localStorage.setItem(storageKey, JSON.stringify([data, ...entries]));
-    } catch {
-        statusLine.textContent = '브라우저 저장 공간을 확인해 주세요.';
-        return;
-    }
-    if (one('.reservation-wrap')) {
-        one('.select-hotel a').textContent = data.hotel;
-        one('.select-date a').textContent = data.arrival + ' ~ ' + data.departure;
-        for (const field of ['room','adult','child']) {
-            one('.select-' + field + ' span').textContent = data[field];
-        }
-        one('#promo-code').value = data.promo;
-    }
-    showBookings(true);
-    statusLine.textContent = '체험 예약을 저장했습니다.';
-    dialog.scrollTop = 0;
-};
-
-all('.re-right button, .re-data a, .re-data span, .rooms-wrap .btn a, header a, [data-book], [data-history]').forEach(el => {
-    const history = el.hasAttribute('data-history') || el.textContent.trim() === '예약조회';
-    if (el.matches('header a, .rooms-wrap a') && !history && !el.textContent.includes('예약하기')) return;
-    if (el.matches('span')) {
-        el.tabIndex = 0;
-        el.setAttribute('role','button');
-        el.onkeydown = e => {
-            if (['Enter',' '].includes(e.key)) {
-                e.preventDefault();
-                el.click();
-            }
-        };
-    }
-    el.onclick = e => {
-        e.preventDefault();
-        if (el.closest('.rooms-wrap')) hotel.selectedIndex = el.closest('.room-type-hotel') ? 1 : 2;
-        else if (el.closest('header') && !document.body.dataset.stay) {
-            const current = one('.detail-tabs [aria-selected=true]');
-            if (current && ['Hotel','Resort'].includes(current.textContent)) hotel.selectedIndex = current.textContent === 'Hotel' ? 1 : 2;
-        }
-        const kind = el.dataset.book || document.body.dataset.stay;
-        if (kind) hotel.selectedIndex = Number(kind);
-        const detail = el.closest('.swiper-slide')?.querySelector('a[href*="-rooms-"]');
+all('.re-right button, .rooms-wrap .btn-pri a, [data-book]').forEach(button => {
+    if (button.closest('.room-catalog')) return;
+    button.onclick = event => {
+        event.preventDefault();
+        const detail = button.closest('.swiper-slide')?.querySelector('a[href*="-rooms-"]');
         const match = detail && all('.depth3 a').find(a => a.href === detail.href);
-        setRooms(match?.textContent.trim() || el.dataset.unit || document.body.dataset.unit);
-        showBookings(history);
-        const field = el.closest('.re-data')?.classList[1]?.replace('select-', '');
-        if (field) form.elements[field === 'date' ? 'arrival' : field]?.focus();
+        const kind = button.dataset.book || document.body.dataset.stay ||
+            (button.closest('.rooms-wrap') ? (button.closest('.room-type-hotel') ? 1 : 2) : '');
+        if (kind) bookingURL.searchParams.set('hotel', kind);
+        const room = match?.textContent.trim() || document.body.dataset.unit;
+        if (room) bookingURL.searchParams.set('unit',room);
+        location.assign(bookingURL);
     };
 });
 
-if (document.body.classList.contains('collection')) {
-    const cover = one('.cover');
-    const updateHeader = () => {
-        document.body.classList.toggle('scrolled', cover.getBoundingClientRect().bottom <= header.offsetHeight);
+if (form) setupBooking();
+function setupBooking() {
+    const {hotel, arrival, departure} = form.elements;
+    const dates = one('#date-panel');
+    const trigger = one('.select-date > button');
+    const confirmation = one('.confirmation');
+    const params = new URLSearchParams(location.search);
+    let selectedRoom = params.get('unit') || '';
+    for (const [name, min, max, initial] of [['room',1,10,1],['adult',1,30,2],['child',0,20,0]]) {
+        for (let n=min; n<=max; n++) form.elements[name].add(new Option(n,n,n===initial,n===initial));
+    }
+    if (catalog && params.has('search')) {
+        try {
+            const saved = JSON.parse(sessionStorage.getItem(pendingKey) || '{}');
+            for (const input of form.elements) if (input.name && Object.hasOwn(saved,input.name)) input.value = saved[input.name];
+        } catch { /* The search can also be completed on this page. */ }
+    }
+    if (catalog && params.has('arrival')) {
+        for (const input of form.elements) if (input.name && params.has(input.name)) input.value = params.get(input.name);
+    }
+    if (catalog && ['1','2','3'].includes(params.get('hotel'))) hotel.selectedIndex = Number(params.get('hotel'));
+    function updateDates() {
+        const today = new Date(Date.now() + 9 * 3600000).toISOString().slice(0,10);
+        arrival.min = today;
+        const next = new Date(arrival.value >= today ? arrival.value : today);
+        next.setUTCDate(next.getUTCDate() + 1);
+        departure.min = next.toISOString().slice(0,10);
+    }
+    const monthBox = one('#months');
+    const dayMs = 86400000;
+    const iso = date => date.toISOString().slice(0, 10);
+    let monthStart;
+
+    function drawMonths() {
+        const nights = (departure.valueAsNumber - arrival.valueAsNumber) / dayMs;
+        one('#nights').textContent = nights > 0 ? nights + '박' : '숙박일';
+        one('.prev-month').disabled = iso(monthStart).slice(0,7) <= arrival.min.slice(0,7);
+        monthBox.replaceChildren();
+        for (let offset = 0; offset < 2; offset++) {
+            const date = new Date(monthStart);
+            date.setUTCMonth(date.getUTCMonth() + offset);
+            const month = date.getUTCMonth();
+            const grid = document.createElement('div');
+            grid.className = 'month-grid';
+            grid.innerHTML = '<h3>' + date.getUTCFullYear() + '. ' + String(month + 1).padStart(2,'0') + '</h3>';
+            for (const name of '일월화수목금토') {
+                const weekday = document.createElement('span');
+                weekday.textContent = name;
+                grid.append(weekday);
+            }
+            while (date.getUTCMonth() === month) {
+                const value = iso(date);
+                const day = document.createElement('button');
+                day.type = 'button';
+                day.textContent = date.getUTCDate();
+                day.setAttribute('aria-label', value);
+                day.disabled = value < arrival.min;
+                if (date.getUTCDate() === 1) day.style.gridColumnStart = date.getUTCDay() + 1;
+                day.setAttribute('aria-pressed', value === arrival.value || value === departure.value);
+                if (value > arrival.value && value < departure.value) day.className = 'between';
+                day.onclick = () => {
+                    if (!arrival.value || departure.value || value <= arrival.value) {
+                        arrival.value = value;
+                        departure.value = '';
+                    } else {
+                        departure.value = value;
+                    }
+                    updateDates();
+                    drawMonths();
+                    monthBox.querySelector('[aria-label="' + value + '"]').focus({preventScroll:true});
+                };
+                grid.append(day);
+                date.setUTCDate(date.getUTCDate() + 1);
+            }
+            monthBox.append(grid);
+        }
+    }
+
+    function openMonth(value) {
+        monthStart = new Date((value || arrival.min).slice(0,7) + '-01');
+        drawMonths();
+    }
+    one('.prev-month').onclick = () => { monthStart.setUTCMonth(monthStart.getUTCMonth()-1); drawMonths(); };
+    one('.next-month').onclick = () => { monthStart.setUTCMonth(monthStart.getUTCMonth()+1); drawMonths(); };
+    arrival.onchange = () => {
+        updateDates();
+        if (departure.value <= arrival.value) departure.value = '';
+        openMonth(arrival.value);
     };
-    updateHeader();
-    window.addEventListener('scroll', updateHeader, { passive: true });
-    window.addEventListener('resize', updateHeader);
+    departure.onchange = () => openMonth(departure.value || arrival.value);
+
+    function dateLabel() {
+        trigger.querySelector('span').textContent = arrival.value && departure.value ?
+            arrival.value.replaceAll('-','.') + ' – ' + departure.value.replaceAll('-','.') : '날짜 선택';
+    }
+    function toggleCalendar(open) {
+        dates.hidden = !open;
+        trigger.setAttribute('aria-expanded',open);
+        if (open) {
+            updateDates();
+            openMonth(arrival.value);
+            dates.scrollIntoView({block:'center'});
+        }
+        dateLabel();
+    }
+    trigger.onclick = () => toggleCalendar(dates.hidden);
+    one('.apply-date').onclick = () => {
+        if (arrival.reportValidity() && departure.reportValidity()) {
+            toggleCalendar(false);
+            trigger.focus({preventScroll:true});
+        }
+    };
+    document.addEventListener('click', e => {
+        if (!dates.hidden && !e.composedPath().includes(trigger.parentElement)) toggleCalendar(false);
+    });
+    document.addEventListener('keydown', e => {
+        if (e.key==='Escape' && !dates.hidden) {
+            toggleCalendar(false);
+            trigger.focus();
+        }
+    });
+    form.addEventListener('invalid', e => {
+        if (dates.contains(e.target) && dates.hidden && hotel.value) toggleCalendar(true);
+    },true);
+    form.noValidate = true;
+    function filterRooms() {
+        if (!catalog) return;
+        const kind = hotel.selectedIndex;
+        for (const btn of all('.room-catalog article [data-book]')) {
+            btn.closest('article').hidden = !!kind && Number(btn.dataset.book)!==kind;
+        }
+        one('#hotel').hidden = kind!==0 && kind!==1;
+        one('#resort').hidden = kind!==0 && kind!==2;
+    }
+    function preview() {
+        if (!catalog || !selectedRoom) return;
+        const data = Object.fromEntries(new FormData(form));
+        one('.confirmation p').textContent = [hotel.selectedOptions[0].text,selectedRoom,
+            data.arrival+' – '+data.departure,one('#nights').textContent,'객실 '+data.room,
+            '성인 '+data.adult,'어린이 '+data.child,data.promo].filter(Boolean).join(' · ');
+        confirmation.hidden = false;
+        confirmation.scrollIntoView({block:'center'});
+    }
+    function validate() {
+        updateDates();
+        if (!hotel.reportValidity()) return false;
+        if (!arrival.validity.valid || !departure.validity.valid) {
+            toggleCalendar(true);
+            form.reportValidity();
+            return false;
+        }
+        toggleCalendar(false);
+        return form.reportValidity();
+    }
+    updateDates();
+    openMonth(arrival.value);
+    dateLabel();
+    filterRooms();
+    form.onsubmit = e => {
+        e.preventDefault();
+        if (!validate()) return;
+        if (!catalog) {
+            try {
+                sessionStorage.setItem(pendingKey,JSON.stringify(Object.fromEntries(new FormData(form))));
+                bookingURL.searchParams.set('search','1');
+            } catch {
+                for (const [name,value] of new FormData(form)) if (name!=='promo') bookingURL.searchParams.set(name,value);
+            }
+            location.assign(bookingURL);
+        } else if (selectedRoom) preview();
+        else catalog.querySelector('article:not([hidden])').scrollIntoView({block:'center'});
+    };
+    if (!catalog) return;
+    const note = catalog.querySelector('[role=status]');
+    function resetChoice() {
+        selectedRoom = '';
+        confirmation.hidden = true;
+        note.textContent = '체험 예약은 이 브라우저에만 저장됩니다. 실제 예약 문의 064-780-8000';
+        filterRooms();
+    }
+    hotel.onchange = resetChoice;
+    form.oninput = () => confirmation.hidden = true;
+    trigger.addEventListener('click', () => confirmation.hidden = true);
+    all('.room-catalog article [data-book]').forEach(btn => {
+        btn.onclick = () => {
+            hotel.selectedIndex = Number(btn.dataset.book);
+            selectedRoom = btn.dataset.unit || '유형 미지정';
+            filterRooms();
+            note.textContent = hotel.selectedOptions[0].text + ' · ' + selectedRoom + ' 선택';
+            if (validate()) preview();
+        };
+    });
+    all('.room-catalog nav a').forEach((link,i) => link.onclick = () => {
+        hotel.selectedIndex = i+1;
+        resetChoice();
+    });
+    if (selectedRoom) {
+        const matched = all('.room-catalog article [data-book]').find(b => Number(b.dataset.book)===hotel.selectedIndex && b.dataset.unit===selectedRoom);
+        if (matched) note.textContent = hotel.selectedOptions[0].text+' · '+selectedRoom+' 선택';
+        else selectedRoom = '';
+    }
+    one('.change').onclick = () => { resetChoice(); trigger.focus(); };
+    one('.save').onclick = () => {
+        if (!selectedRoom || !validate()) return;
+        const key = 'haevichi.demo.reservations';
+        try {
+            const entries = JSON.parse(localStorage.getItem(key) || '[]');
+            const data = Object.fromEntries(new FormData(form));
+            data.unit = selectedRoom;
+            data.id = crypto.getRandomValues(new Uint32Array(4)).join('-');
+            localStorage.setItem(key, JSON.stringify([data,...entries]));
+        } catch {
+            note.textContent = '예약을 저장할 수 없습니다. 브라우저 저장 설정을 확인해 주세요.';
+            return;
+        }
+        one('.save').disabled = true;
+        location.replace('reservations.html#bookings');
+    };
 }
+
+function updateHeader() {
+    document.body.classList.toggle('scrolled', window.scrollY > 0);
+}
+updateHeader();
+window.addEventListener('scroll', updateHeader, { passive:true });
+window.addEventListener('pageshow', updateHeader);

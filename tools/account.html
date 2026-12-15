@@ -1,7 +1,7 @@
 <div class="account">
     <nav class="account-nav" aria-label="마이페이지">
         <a class="account-home" href="mypage.html">MY PAGE</a>
-        <a href="reservations.html">나의 예약 내역</a>
+        <a href="reservations.html#bookings">나의 예약 내역</a>
         <button data-book>객실 예약하기</button>
         <a href="benefits.html#membership">멤버십 혜택</a>
         <a href="offers.html">스페셜 오퍼</a>
@@ -20,7 +20,7 @@
                 </div>
             </div>
             <h2 class="mobile-title">나의 이용 현황</h2>
-            <a href="reservations.html">예약 내역<strong data-total>0</strong></a>
+            <a href="reservations.html#bookings">예약 내역<strong data-total>0</strong></a>
             <a href="benefits.html#membership">멤버십 혜택<strong>보기</strong></a>
         </div>
         <div class="stay-row">
@@ -32,12 +32,13 @@
                 </div>
             </div>
             <div><h2>예약 관리</h2>
-                <div class="stay-tools"><button data-history>조회 · 취소</button><button data-book>새 예약</button></div>
+                <div class="stay-tools"><a href="reservations.html#bookings">조회 · 취소</a><button data-book>새 예약</button></div>
             </div>
         </div>
         <p class="account-note" role="status">이 브라우저에 저장된 체험 예약만 표시됩니다.</p>
         <div class="account-panel" id="bookings">
             <h2>나의 예약 내역</h2>
+            <p id="stay-message" role="status"></p>
             <nav aria-label="예약 필터"><a href="#bookings">전체</a><a href="#upcoming">투숙 예정</a><a href="#current">투숙 중</a><a href="#past">투숙 완료</a></nav>
             <div id="stay-list" aria-live="polite"></div>
         </div>
@@ -48,7 +49,7 @@
                 <div><dt>멤버십</dt><dd><a href="mailto:membership@haevichi.com">membership@haevichi.com</a></dd></div>
                 <div><dt>연회 · 웨딩</dt><dd><a href="mailto:sales@haevichi.com">sales@haevichi.com</a></dd></div>
             </dl>
-            <details><summary>체험 예약은 어떻게 취소하나요?</summary><p>예약 관리에서 조회 · 취소를 누른 뒤 해당 예약의 취소 버튼을 선택하세요.</p></details>
+            <details><summary>체험 예약은 어떻게 취소하나요?</summary><p>나의 예약 내역에서 해당 예약의 취소 버튼을 선택하세요.</p></details>
             <details><summary>다른 기기에서도 예약을 볼 수 있나요?</summary><p>체험 예약은 저장한 브라우저에서만 확인할 수 있습니다. 실제 호텔 예약은 예약실에 문의해 주세요.</p></details>
         </div>
         <nav class="mobile-account" aria-label="회원 서비스">

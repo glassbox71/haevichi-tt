@@ -76,3 +76,9 @@
     .club h3 { margin:32px 0 16px; }
     .club :is(td,th) { padding:12px 3px; }
 }
+.stay-tools a { flex:1; text-align:center; text-decoration:underline; text-underline-offset:4px; }
+.stay-tools a+button { border-left:1px solid #ddd; }
+#stay-list button { margin-top:14px; border:1px solid #675342; padding:8px 18px; }
+@media(min-width:1280px) {
+    .account-body p, .account-panel dd { font-size:16px; }
+}

@@ -1,29 +1,14 @@
-/* Subpages share the original header, footer and reservation dialog. */
+/* Subpage body styles. The header is shared with index.html. */
 .subpage {
     --Primary-color: #111;
     --Primary-Hover-color: #333;
     --edge: clamp(20px, 3vw, 64px);
-    --bar: 68px;
+    --bar: 80px;
     color: #111;
     font: 14px/1.6 "Helvetica Neue", Arial, Pretendard, sans-serif;
     word-break: keep-all;
 }
-.subpage header { background: white; color: #111; }
-.subpage .header-inner { min-height: var(--bar); padding: 0 1em; color: inherit; }
-.subpage .logo { width: 142px; filter: invert(1); }
-.subpage .lang-btn>a::after { filter: none; }
-.subpage .header-inner>div { gap: 2.3vw; }
-.subpage .gnb-list, .subpage .re-right button { font-size: 13px; }
-.subpage .re-right button { padding: 6px 0; background: none; color: inherit; text-decoration: underline; text-underline-offset: 5px; }
-.subpage .main-menu a:hover, .subpage footer a:hover, .subpage .crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@media (min-width:1280px) {
-    .subpage .main-menu { gap: 1.8vw; }
-    .subpage .main-menu>li>a { padding: 0; line-height: var(--bar); font-size: 14px; font-weight: 500; }
-    .subpage .depth2 { backdrop-filter: blur(14px); }
-}
-.collection:not(.scrolled) header:not(:hover,:focus-within,.menu-open) { background: transparent; color: white; }
-.collection:not(.scrolled) header:not(:hover,:focus-within,.menu-open) .logo { filter: none; }
-.collection:not(.scrolled) header:not(:hover,:focus-within,.menu-open) :is(.ham-btn img,.lang-btn>a::after) { filter: invert(1); }
+.subpage footer a:hover, .subpage .crumbs a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .subpage main { min-height: 75svh; }
 .subpage main :is(h1,h2,h3) { font-family: inherit; line-height: 1.35; font-weight: 500; }
 .cover { display: grid; height: 100svh; min-height: 420px; position: relative; isolation: isolate; color: white; background: #222; }
@@ -99,12 +84,8 @@
 .subpage footer { margin-top: 110px; background: #101010; padding: 60px 0; }
 .subpage .footer-menu { flex-wrap:wrap; }
 .subpage .address-wrap { color:#bbb; }
-.subpage #booking { border-radius: 0; }
 @media (max-width: 900px) {
     .subpage { --bar: 60px; }
-    .subpage .logo { width: 112px; }
-    .subpage .header-inner>div { gap: 20px; }
-    .subpage .ham-btn { width: 25px; }
     .tiles { gap: 32px 6px; }
     .tile:only-child img { aspect-ratio: 1.52; }
     .subpage footer { margin-top: 72px; }

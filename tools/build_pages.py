@@ -120,7 +120,7 @@ for slug,title,photo,desc in [
     add(slug,title,desc,'Membership/'+photo+'.png','membership',link('hub-ko-join-select','가입하기')+contact('mailto:membership@haevichi.com','멤버십 문의'))
 
 add('corp-ko-ourstory-aboutus','해비치 소개','해가 처음 비추는 곳이라는 이름을 가진 해비치는 제주 표선 해안에 자리합니다. 호텔과 리조트, 다이닝과 산책을 한자리에서 즐겨보세요.',hero,'',link('location','오시는 길'))
-add('location','오시는 길','제주특별자치도 서귀포시 표선면 민속해안로 537 · 내비게이션에서 해비치 호텔앤드리조트 제주를 검색하세요.','Hero/hero2.png','',contact('https://map.naver.com/p/search/해비치호텔앤드리조트제주','지도 열기')+contact('tel:064-780-8100','대표번호 064-780-8100'))
+add('location','오시는 길','제주특별자치도 서귀포시 표선면 민속해안로 537 · 내비게이션에서 해비치 호텔앤드리조트 제주를 검색하세요.','Hero/hero2.png','',contact('tel:064-780-8100','대표번호 064-780-8100'))
 add('jeju-en','Haevichi Hotel & Resort Jeju','537 Minsokhaean-ro, Pyoseon-myeon, Seogwipo-si, Jeju. For room enquiries, contact our reservations team.',hero,'',contact('mailto:rsvn@haevichi.com','Room enquiries')+link('rooms','Rooms · KR'))
 for slug,title,desc in [
     ('rollinghills','롤링힐스 호텔','경기도 화성에서 가족과 함께 정원을 산책하며 쉬어 갈 수 있는 호텔입니다.'),
@@ -129,7 +129,7 @@ for slug,title,desc in [
     add(slug+'-ko',title,desc,hero,'',contact('https://www.haevichi.com/'+slug+'/ko/','공식 사이트 방문'))
 
 book = '<button data-book>예약 조건 선택</button>'
-history = '<button data-history>예약조회</button>'
+history = '<a href="reservations.html#bookings">예약조회</a>'
 support = contact('tel:064-780-8100','대표번호 064-780-8100')+contact('mailto:info@haevichi.com','이메일 문의')
 add('support','고객센터','객실 예약은 064-780-8000, 행사 상담은 02-6370-1954, 멤버십 문의는 02-6370-1945로 연락해 주세요.',hero,'',support)
 add('floor','Floor Guide','호텔과 리조트 사이 지하 1층에는 크리스탈홀이 있습니다. 다른 시설로 이동할 때는 현재 계신 건물과 목적지를 컨시어지에 알려주세요.',hero,'concierge',support)
@@ -217,6 +217,41 @@ def tab_content(label, items):
             f'<div class="detail-panels">{panels}</div></section>')
 
 
+# Room facts are deliberately specific to each category; no inferred occupancy or rates.
+facts = {
+    'hotel': [
+        ('47㎡','기본형 객실'), ('고층','측면 바다 전망'), ('정면 바다 전망','바다를 향한 침실'),
+        ('온돌방','마루'), ('바다 전망','전망 욕조'), ('침실 2개','거실'),
+        ('93㎡','거실 · 침실 분리'), ('온돌방 2개','좌식 생활'), ('최상층','해안 전망'),
+        ('독립 집무실','전용 스위트'), ('제네시스 전용','예약 자격 확인')],
+    'resort': [
+        ('침실','독립 거실'), ('침실 2개','바다 전망'), ('198㎡','별도 운동 공간'),
+        ('야외 테라스','바다 전망'), ('더블룸 또는 온돌','침실 2개'), ('더블 침실','온돌방'),
+        ('스튜디오형','거실 · 침실 연결'), ('게스트룸','타원형 욕조'), ('통창','원형 욕조'),
+        ('파노라마 전망','다이닝 공간')]
+}
+room_specs = {}
+for kind, rows in facts.items():
+    keys = [room for group_id in children(kind+'-rooms') for room in children(group_id)]
+    room_specs.update(zip(keys, rows, strict=True))
+
+
+def room_info(key):
+    group = pages[key]['parent']
+    first,second = room_specs[key]
+    items = [('Room/Bed',pages[group]['title']),('Room/Size',first),('Icon_pin.png',second)]
+    if key in ('hotel-rooms-ocean-suite','hotel-rooms-family-suite','resort-rooms-signature-dol-suite','resort-rooms-ocean-suite'):
+        items.extend([('Room/Shower','레인 샤워'),('TV/Bed','스마트 TV'),('Room/Bar','미니바')])
+    items.extend([('Icon-call.png','<a href="tel:064-780-8000">예약 문의</a>'),
+                  ('Icon-env.png','<a href="mailto:rsvn@haevichi.com">이메일 문의</a>'),
+                  ('hotel.svg',link('facilities','부대시설'))])
+    result = '<ul class="room-specs" aria-label="객실 상세 정보">'
+    for icon,label in items:
+        src = icon + '/24.png' if '/' in icon else icon
+        result += f'<li><img src="../images/Icon/{src}" alt="">{label}</li>'
+    return result+'</ul>'
+
+
 def render(key):
     d = pages[key]
     parent = d['parent']
@@ -283,15 +318,34 @@ def render(key):
             ('Contacts',band('연락처',pages['contacts']['intro'], '<div class="actions">'+pages['contacts']['action']+link('contacts','문의처')+support+'</div>')),
             ('Floor Guide',band('층별 안내',pages['floor']['intro'],'<div class="actions">'+link('floor','안내 보기')+'</div>'))])
     elif key=='availability':
-        content += band('Reservation',d['intro'],controls+cards(['hotel-rooms-executive','hotel-rooms-king-suite','resort-rooms-junior-suite']))
+        content += '<div class="room-catalog"><h1>객실 예약</h1>'
+        content += home[home.index('<form class="reservation-wrap'):home.index('</form>',home.index('<form class="reservation-wrap'))+7]
+        content += '<p role="status">체험 예약은 이 브라우저에만 저장됩니다. 실제 예약 문의 064-780-8000</p><div class="confirmation" hidden><h2>예약 내용 확인</h2><p></p><button class="change">조건 수정</button><button class="save">체험 예약 저장</button></div>'
+        content += '<nav><a href="#hotel">해비치 호텔 제주</a><a href="#resort">해비치 리조트 제주</a></nav>'
+        for number, kind in enumerate(['hotel','resort'], 1):
+            content += f'<h2 id="{kind}">해비치 {pages[kind+"-rooms"]["title"]} 제주</h2>'
+            for category in children(kind+'-rooms'):
+                for room in children(category):
+                    row = pages[room]
+                    name = escape(row['title'])
+                    content += (f'<article><a href="{room}.html"><img loading="lazy" src="../images/{row["photo"]}" alt="{name}"></a>'
+                                f'<div><small>{pages[category]["title"]}</small><h3>{name}</h3><p>{escape(row["intro"])}</p>'
+                                f'{link(room,"객실 상세보기")}</div><button data-book="{number}" data-unit="{name}">객실 선택</button></article>')
+        content += '<article><div><h3>롤링힐스 호텔</h3><p>객실 유형은 별도 문의해 주세요.</p></div><button data-book="3">객실 선택</button></article></div>'
     else:
         related = children(key)
         if not related and d['parent']:
             related=[k for k in children(d['parent']) if k!=key][:2]
-        if layout == 'detail':
+        if is_room:
+            content += (f'<div class="room-overview"><div class="copy"><nav class="crumbs">{lead}</nav>'
+                        f'<h1>{escape(title)}</h1><p>{escape(d["intro"])}</p>{controls}</div>{room_info(key)}</div>')
+        elif layout == 'detail':
             content += f'<div class="copy"><nav class="crumbs">{lead}</nav><h1>{escape(title)}</h1><p>{escape(d["intro"])}</p>{controls}</div>'
         else:
             content += band(d['title'],d['intro'],controls)
+        if key=='location':
+            content += ('<iframe class="location-map" loading="lazy" title="카카오맵 · 해비치 호텔앤드리조트 제주" '
+                        'src="https://map.kakao.com/link/map/해비치호텔앤드리조트 제주,33.3214528,126.8446188"></iframe>')
         if related:
             content += band(pages[d['parent']]['title'] if not children(key) else '목록','',cards(related,key in ['mypage','concierge']))
     photo = d['photo']
@@ -316,7 +370,7 @@ def render(key):
     main = '<main id="main" class="inner">' if layout != 'collection' else '<main id="main">'
     page_head = head
     if key == 'mypage' or d['parent'] == 'mypage':
-        page_head = head.replace('</head>', '    <link rel="stylesheet" href="../css/account.css">\n</head>')
+        page_head = head.replace('</head>', '    <link rel="stylesheet" href="../css/account.css?v=stay3">\n</head>')
         body = '<body class="subpage account-page">'
         content = (root/'tools/account.html').read_text(encoding='utf8')
         for panel, owner in [('bookings','reservations'), ('assistance','help')]:
@@ -324,7 +378,7 @@ def render(key):
                 content = re.sub(r'        <div class="account-panel" id="'+panel+r'">.*?\n        </div>', '', content, flags=re.S)
         content = content.replace('<h1>마이페이지</h1>', '<h1>'+escape(d['title'])+'</h1>')
         content = content.replace(f'href="{key}.html', f'aria-current="page" href="{key}.html')
-        content += '<script defer src="../account.js"></script>\n'
+        content += '<script defer src="../account.js?v=stay3"></script>\n'
     return (page_head.replace('<body>',body).replace('<title>', '<title>'+escape(d['title'])+' | ')
             + main+banner+content+'</main>\n'+tail)
 
@@ -335,8 +389,8 @@ def relative(s):
 
 head = relative(home.split('<main>')[0])
 head = re.sub(r' *<link [^>]*https://[^>]*>', '', head)
-head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=inner-2">\n</head>')
-tail = relative(home[home.index('<footer>'):home.index('</footer>')+9]+'\n'+home[home.index('<dialog'):])
+head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=stay3">\n</head>')
+tail = relative(home[home.index('<footer>'):home.index('</footer>')+9]+'\n'+home[home.index('<script src="./interactions.js'):])
 assert not set(re.findall(r'href="./pages/([^"]+)\.html"',home))-pages.keys()
 for key in pages:
     (root/'pages'/f'{key}.html').write_text(render(key).rstrip()+'\n',encoding='utf8')
