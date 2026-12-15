@@ -48,9 +48,20 @@ all('.main-menu a, .lang-btn > a').forEach(link => {
     }
     syncToggle();
     if (isCategory) mobile.addEventListener('change', syncToggle);
+    if (!isCategory) {
+        item.onpointerenter = e => {
+            if (mobile.matches || e.pointerType !== 'mouse') return;
+            collapse();
+            expand(link, true);
+        };
+        item.onpointerleave = e => {
+            if (!mobile.matches && e.pointerType === 'mouse') expand(link, false);
+        };
+    }
     link.onclick = e => {
         if (isCategory && !mobile.matches) return;
         e.preventDefault();
+        if (!mobile.matches && e.pointerType === 'mouse') return;
         const open = !item.classList.contains('active');
         collapse(isCategory ? item.parentElement : header);
         expand(link, open);
