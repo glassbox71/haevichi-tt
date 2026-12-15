@@ -1258,9 +1258,11 @@ header:has(li.active) .logo { filter:invert(1); }
 .main-menu li.active > a { color:var(--Primary-color); }
 section { scroll-margin-top:85px; }
 @media (min-width:1280px) {
+    .depth3 > li > a { color:var(--Neutral-700); }
     .main-menu { position:static; }
     .depth2 {
         top:100%;
+        background:rgba(255, 255, 255, 0.7);
         padding-inline:max(4%, (100% - 1280px) / 2);
         flex-wrap:wrap;
         max-height:calc(100vh - 85px);
