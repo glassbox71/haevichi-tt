@@ -308,12 +308,12 @@ def render(key):
             quick_links = '<a href="#collection">'+escape(d['title'])+' 보기</a>'
         banner = (f'<div class="cover"><img src="../images/{photo}" alt="" fetchpriority="high">'
                   f'<div class="caption"><h1>{escape(title)}</h1><nav>{quick_links}</nav></div></div>')
-        content = '<div id="collection">'+content+'</div>'
+        content = '<div id="collection" class="inner">'+content+'</div>'
     elif layout == 'detail':
         banner = f'<div class="photograph"><img src="../images/{photo}" alt="{escape(title)}"></div>'
     else:
         content = content.replace('<h2>', '<h1>', 1).replace('</h2>', '</h1>', 1)
-    main = '<main id="main" class="inner">' if layout == 'detail' else '<main id="main">'
+    main = '<main id="main" class="inner">' if layout != 'collection' else '<main id="main">'
     return (head.replace('<body>',body).replace('<title>', '<title>'+escape(d['title'])+' | ')
             + main+banner+content+'</main>\n'+tail)
 
@@ -324,7 +324,7 @@ def relative(s):
 
 head = relative(home.split('<main>')[0])
 head = re.sub(r' *<link [^>]*https://[^>]*>', '', head)
-head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=inner-1">\n</head>')
+head = head.replace('</head>', '    <link rel="stylesheet" href="../css/pages.css?v=inner-2">\n</head>')
 tail = relative(home[home.index('<footer>'):home.index('</footer>')+9]+'\n'+home[home.index('<dialog'):])
 assert not set(re.findall(r'href="./pages/([^"]+)\.html"',home))-pages.keys()
 for key in pages:

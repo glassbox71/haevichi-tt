@@ -9,7 +9,7 @@
     word-break: keep-all;
 }
 .subpage header { background: white; color: #111; }
-.subpage .header-inner { max-width: none; min-height: var(--bar); padding: 0 var(--edge); color: inherit; }
+.subpage .header-inner { min-height: var(--bar); padding: 0 1em; color: inherit; }
 .subpage .logo { width: 142px; filter: invert(1); }
 .subpage .lang-btn>a::after { filter: none; }
 .subpage .header-inner>div { gap: 2.3vw; }
@@ -41,7 +41,6 @@
 }
 .caption a:hover, .actions a:hover { text-decoration: none; }
 #collection, .band { scroll-margin-top: var(--bar); }
-.sheet { padding-inline: var(--edge); }
 .band { padding-top: clamp(50px,6vw,112px); }
 .band h2 { font-size: 18px; text-align: center; text-transform: uppercase; letter-spacing: .015em; }
 .band h2+p:not(:empty) { max-width: 48em; margin: 16px auto; text-align: center; }
@@ -58,16 +57,18 @@
 .collection .actions { justify-content: center; }
 .collection .last:empty { display: none; }
 .subpage:not(.collection) main { padding-top: var(--bar); }
-.detail main.inner {
-    display: grid;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-    align-items: center;
-    padding-top: calc(var(--bar) + clamp(20px, 3vw, 48px));
+/* Keep the photo, copy and related items on the same 1440px grid. */
+.subpage .inner {
+    width: min(var(--inner-width), 100% - 2em);
+    margin-inline: auto;
+    padding-inline: 0;
 }
-.detail main > .band > .sheet { padding-inline: 0; }
-.photograph { background: #f7f7f6; }
-.photograph img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; }
-.copy { padding: 32px 0 32px clamp(32px, 5vw, 86px); }
+.detail main.inner { padding-top: calc(var(--bar) + clamp(16px, 2vw, 32px)); }
+.photograph, .copy { max-width: 1024px; }
+.photograph img { display: block; width: 100%; height: auto; }
+.copy { padding-top: 24px; }
+.detail .band h2 { text-align: left; font-size: clamp(24px, 2vw, 36px); }
+.detail .tiles { column-gap: min(3.89%, 56px); }
 .crumbs { gap: 7px; font-size: 12px; color: #626262; margin-bottom: 24px; }
 .crumbs a + a::before { content: "/"; margin-right: 7px; }
 .copy h1, .service h1 { font-size: clamp(23px,2vw,34px); letter-spacing: -.03em; }
@@ -77,10 +78,9 @@
 .actions button, .service .actions a:first-child {
     padding: 16px 28px; color: white; background: #111; font: inherit; text-decoration: none;
 }
-.copy .actions button { width: 100%; }
+.copy .actions button { min-width: 180px; }
 .actions button:hover, .service .actions a:first-child:hover { background: #383838; }
-.detail main>.band { grid-column: 1 / -1; }
-.service .sheet { max-width: 880px; margin: auto; }
+.service .demo-fields { max-width: 440px; }
 .service .band:first-child { padding-block: 11svh; }
 .service .band + .band { border-top: 1px solid #ddd; padding-top: 44px; }
 .service .tile { text-align: left; }
@@ -96,8 +96,7 @@
 .demo-fields { width: 100%; }
 .demo-fields label { display:block; margin-bottom: 14px; }
 .demo-fields input { display:block; padding:14px 0; border:0; background:none; border-bottom:1px solid #999; width:min(100%,440px); margin-top:6px; }
-.subpage footer { margin-top: 110px; background: #101010; padding: 60px var(--edge); font-size: 13px; }
-.subpage footer .inner { padding:0; max-width:none; }
+.subpage footer { margin-top: 110px; background: #101010; padding: 60px 0; }
 .subpage .footer-menu { flex-wrap:wrap; }
 .subpage .address-wrap { color:#bbb; }
 .subpage #booking { border-radius: 0; }
@@ -106,9 +105,6 @@
     .subpage .logo { width: 112px; }
     .subpage .header-inner>div { gap: 20px; }
     .subpage .ham-btn { width: 25px; }
-    .detail main.inner { display: block; }
-    .photograph img { height: auto; aspect-ratio: 1.35; }
-    .copy { padding: 40px 0 0; }
     .tiles { gap: 32px 6px; }
     .tile:only-child img { aspect-ratio: 1.52; }
     .subpage footer { margin-top: 72px; }
@@ -119,7 +115,6 @@
     .tiles { margin-top: 22px; }
     .tile h3 { margin-top: 13px; }
     .detail-tabs .tab-menu { gap: 14px; }
-    .copy { padding-top: 28px; }
     .crumbs { margin-bottom: 14px; }
     .service .band:first-child { padding-block: 56px; }
     .actions { gap: 20px; }
